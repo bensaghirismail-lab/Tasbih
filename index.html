@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b2230">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="المسبحة">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>المسبحة الإلكترونية</title>
+<style>
+  * {
+    box-sizing: border-box; margin: 0; padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  }
+  html, body { height: 100%; }
+  body {
+    background: linear-gradient(180deg, #1b2230 0%, #3a4252 60%, #7d8594 100%);
+    background-attachment: fixed;
+    color: #fff;
+    min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+    gap: 12px;
+    user-select: none; -webkit-user-select: none;
+    touch-action: manipulation;
+    overflow-x: hidden;
+  }
+  .wrap { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .top-bar h1 { font-size: 17px; font-weight: 700; opacity: .9; }
+  .top-actions { display: flex; gap: 8px; align-items: center; }
+
+  .btn-pill {
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25);
+    color: #fff; padding: 8px 16px; border-radius: 25px; font-size: 14px; cursor: pointer;
+  }
+  .btn-pill:active { background: rgba(255,255,255,.25); }
+  .btn-circle {
+    min-width: 40px; height: 40px; padding: 0 8px; border-radius: 20px;
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25);
+    color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .btn-circle:active { background: rgba(255,255,255,.25); }
+
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
+    color: #fff; padding: 8px 14px; border-radius: 20px; font-size: 14px; cursor: pointer;
+  }
+  .chip.active { background: rgba(235,238,242,.95); color: #1a1f29; font-weight: 700; border-color: transparent; }
+  .chip.add { font-size: 20px; line-height: 1; padding: 6px 16px; }
+
+  .dhikr-card {
+    position: relative;
+    background: rgba(22,27,38,.85); border-radius: 18px; padding: 22px 18px 18px;
+    text-align: center; font-size: 22px; line-height: 1.7; font-weight: 600;
+    box-shadow: 0 8px 20px rgba(0,0,0,.25);
+    max-height: 190px; overflow-y: auto; white-space: pre-wrap;
+  }
+  .edit-btn {
+    position: absolute; top: 6px; left: 8px; width: 32px; height: 32px; border-radius: 50%;
+    background: rgba(255,255,255,.1); border: none; color: #fff; font-size: 15px; cursor: pointer;
+  }
+
+  .progress-box {
+    background: rgba(22,27,38,.6); border-radius: 18px; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .progress-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; opacity: .95; }
+  .progress-head b { font-size: 18px; }
+  .bar { height: 12px; background: rgba(255,255,255,.15); border-radius: 8px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #6fb7a0, #a9e0c8); border-radius: 8px; transition: width .25s ease; }
+  .bar.done > i { background: linear-gradient(90deg, #e3c26a, #f6e3a1); }
+
+  .counter-area { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 4px 0; }
+  .counter-btn {
+    width: 210px; height: 210px; border-radius: 50%;
+    background: radial-gradient(circle, #383e4a 0%, #232730 100%);
+    border: 4px solid rgba(255,255,255,.1);
+    box-shadow: 0 12px 30px rgba(0,0,0,.4), inset 0 2px 10px rgba(255,255,255,.1);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 64px; font-weight: 700; color: #fff; cursor: pointer;
+    transition: transform .08s ease;
+  }
+  .counter-btn:active { transform: scale(.95); }
+  .counter-btn small { font-size: 13px; font-weight: 500; opacity: .6; margin-top: -2px; }
+  .undo { font-size: 13px; padding: 6px 16px; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat {
+    background: rgba(235,238,242,.92); color: #1a1f29; border-radius: 16px;
+    padding: 10px 6px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,.15);
+  }
+  .stat b { display: block; font-size: 20px; }
+  .stat span { font-size: 12px; opacity: .75; }
+  .stat.wide { grid-column: 1 / -1; }
+
+  /* النوافذ */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none;
+    align-items: flex-end; justify-content: center; z-index: 10;
+  }
+  .overlay.open { display: flex; }
+  .sheet {
+    width: 100%; max-width: 460px; max-height: 88dvh; overflow-y: auto;
+    background: #232933; border-radius: 22px 22px 0 0;
+    padding: 20px 18px calc(22px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .sheet h2 { font-size: 18px; }
+  .sheet label { font-size: 13px; opacity: .8; display: block; margin-bottom: 4px; }
+  .sheet textarea, .sheet input {
+    width: 100%; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2);
+    color: #fff; border-radius: 12px; padding: 10px 12px; font-size: 16px;
+    user-select: text; -webkit-user-select: text;
+  }
+  .sheet textarea { min-height: 90px; resize: vertical; line-height: 1.6; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sheet-actions { display: flex; gap: 8px; justify-content: space-between; margin-top: 4px; }
+  .btn-main { background: #a9e0c8; color: #14301f; border: none; font-weight: 700; padding: 10px 22px; border-radius: 25px; font-size: 15px; cursor: pointer; }
+  .btn-danger { background: rgba(224,98,98,.2); color: #ffb3b3; border: 1px solid rgba(224,98,98,.4); padding: 10px 16px; border-radius: 25px; font-size: 14px; cursor: pointer; }
+
+  .hist-row { display: grid; grid-template-columns: 92px 1fr 58px; gap: 8px; align-items: center; font-size: 13px; }
+  .hist-row .bar { height: 10px; }
+  .hist-row span:last-child { text-align: left; opacity: .85; font-variant-numeric: tabular-nums; }
+  .hist-row.today { font-weight: 700; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px);
+    background: #f6e3a1; color: #3b2f05; padding: 10px 20px; border-radius: 22px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: all .3s ease; z-index: 20; font-size: 15px; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top-bar">
+    <h1>المسبحة</h1>
+    <div class="top-actions">
+      <button class="btn-pill" id="histBtn">السجل</button>
+      <button class="btn-circle" id="roundBtn" title="حجم الدورة">100</button>
+      <button class="btn-pill" id="resetBtn">تصفير اليوم</button>
+    </div>
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="dhikr-card">
+    <button class="edit-btn" id="editBtn" title="تعديل">✎</button>
+    <div id="dhikrText"></div>
+  </div>
+
+  <div class="progress-box">
+    <div class="progress-head"><span>هدف اليوم</span><span><b id="todayN">0</b> / <span id="goalN">1200</span></span></div>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+  </div>
+
+  <div class="counter-area">
+    <div class="counter-btn" id="counter"><span id="roundN">0</span><small id="roundsDone"></small></div>
+    <button class="btn-pill undo" id="undoBtn">تراجع (−1)</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="dayNo">1</b><span id="dayLbl">يوم من 30</span></div>
+    <div class="stat"><b id="remain">1200</b><span>المتبقي اليوم</span></div>
+    <div class="stat"><b id="streak">0</b><span>أيام متتالية</span></div>
+    <div class="stat wide"><b id="challenge">0%</b><span id="challengeLbl">تقدم التحدي</span></div>
+    <div class="stat wide"><b id="grand">0</b><span>المجموع الكلي لهذا الذكر</span></div>
+  </div>
+</div>
+
+<!-- نافذة الإضافة / التعديل -->
+<div class="overlay" id="editOv">
+  <div class="sheet">
+    <h2 id="editTitle">ذكر جديد</h2>
+    <div><label for="fText">نص الذكر أو الدعاء</label><textarea id="fText"></textarea></div>
+    <div class="row2">
+      <div><label for="fGoal">الهدف اليومي (مرة)</label><input id="fGoal" type="number" inputmode="numeric" min="1"></div>
+      <div><label for="fSpan">عدد أيام التحدي</label><input id="fSpan" type="number" inputmode="numeric" min="1"></div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn-danger" id="delBtn">حذف</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn-pill" id="cancelBtn">إلغاء</button>
+        <button class="btn-main" id="saveBtn">حفظ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة السجل -->
+<div class="overlay" id="histOv">
+  <div class="sheet">
+    <h2 id="histTitle">السجل</h2>
+    <div id="histList" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="sheet-actions" style="justify-content:flex-end"><button class="btn-pill" id="histClose">إغلاق</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'tasbih_v2';
+  var ROUNDS = [33, 100, 500, 1000];
+  var DEFAULT_TEXT = 'اللَّهُمَّ اغْفِرْ لِلْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ، الأَحْيَاءِ مِنْهُمْ وَالأَمْوَاتِ';
+
+  /* ---------- أدوات التاريخ ---------- */
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function dkey(d) { d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parse(k) { var p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function daysBetween(a, b) {
+    var x = a.split('-').map(Number), y = b.split('-').map(Number);
+    return Math.round((Date.UTC(y[0], y[1] - 1, y[2]) - Date.UTC(x[0], x[1] - 1, x[2])) / 864e5);
+  }
+  function addDays(k, n) { var d = parse(k); d.setDate(d.getDate() + n); return dkey(d); }
+  function fmt(n) { return Number(n).toLocaleString('en-US'); }
+
+  /* ---------- الحالة ---------- */
+  function newDhikr(text, goal, span) {
+    return { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), text: text, goal: goal, span: span, start: dkey(), days: {} };
+  }
+  function seed() { return { active: 0, round: 100, adhkar: [newDhikr(DEFAULT_TEXT, 1200, 30)] }; }
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY));
+      if (s && Array.isArray(s.adhkar) && s.adhkar.length) {
+        if (!(s.active >= 0 && s.active < s.adhkar.length)) s.active = 0;
+        if (ROUNDS.indexOf(s.round) === -1) s.round = 100;
+        return s;
+      }
+    } catch (e) {}
+    return seed();
+  }
+  var S = load();
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function cur() { return S.adhkar[S.active]; }
+
+  /* ---------- حسابات ---------- */
+  function sum(o) { var t = 0; for (var k in o) t += o[k]; return t; }
+  function streakOf(d) {
+    var t = dkey(), k = (d.days[t] || 0) >= d.goal ? t : addDays(t, -1), n = 0;
+    while ((d.days[k] || 0) >= d.goal) { n++; k = addDays(k, -1); }
+    return n;
+  }
+  function challengePct(d) {
+    var got = 0;
+    for (var i = 0; i < d.span; i++) got += Math.min(d.days[addDays(d.start, i)] || 0, d.goal);
+    return Math.min(100, Math.floor(got * 100 / (d.goal * d.span)));
+  }
+
+  /* ---------- الواجهة ---------- */
+  function $(id) { return document.getElementById(id); }
+  function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+  var toastT;
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+  function shortText(t) { t = t.replace(/[ً-ْٰ]/g, '').replace(/\s+/g, ' ').trim(); return t.length > 22 ? t.slice(0, 22) + '…' : t; }
+
+  function render() {
+    var d = cur(), today = d.days[dkey()] || 0, r = S.round;
+
+    var chips = $('chips'); chips.textContent = '';
+    S.adhkar.forEach(function (a, i) {
+      var b = document.createElement('button');
+      b.className = 'chip' + (i === S.active ? ' active' : '');
+      b.textContent = shortText(a.text) || 'ذكر';
+      b.onclick = function () { S.active = i; save(); render(); };
+      chips.appendChild(b);
+    });
+    var add = document.createElement('button');
+    add.className = 'chip add'; add.textContent = '+'; add.title = 'إضافة ذكر';
+    add.onclick = function () { openEdit(false); };
+    chips.appendChild(add);
+
+    $('dhikrText').textContent = d.text;
+    $('roundBtn').textContent = r >= 1000 ? (r / 1000) + 'k' : r;
+
+    $('todayN').textContent = fmt(today);
+    $('goalN').textContent = fmt(d.goal);
+    var pct = Math.min(100, today * 100 / d.goal);
+    $('barFill').style.width = pct + '%';
+    $('bar').classList.toggle('done', today >= d.goal);
+
+    var inRound = today % r;
+    $('roundN').textContent = (today > 0 && inRound === 0) ? r : inRound;
+    var rounds = Math.floor(today / r);
+    $('roundsDone').textContent = rounds > 0 ? ('دورات: ' + rounds) : '';
+
+    var n = daysBetween(d.start, dkey()) + 1;
+    if (n > d.span) { $('dayNo').textContent = '✓'; $('dayLbl').textContent = 'انتهى التحدي (' + d.span + ' يوم)'; }
+    else { $('dayNo').textContent = n; $('dayLbl').textContent = 'يوم من ' + d.span; }
+    $('remain').textContent = today >= d.goal ? '✓' : fmt(d.goal - today);
+    $('streak').textContent = streakOf(d);
+    $('challenge').textContent = challengePct(d) + '%';
+    $('challengeLbl').textContent = 'تقدم التحدي (' + fmt(d.goal) + ' × ' + d.span + ' = ' + fmt(d.goal * d.span) + ')';
+    $('grand').textContent = fmt(sum(d.days));
+  }
+
+  /* ---------- العد ---------- */
+  function tap() {
+    var d = cur(), k = dkey(), before = d.days[k] || 0, now = before + 1;
+    d.days[k] = now;
+    if (now === d.goal) { vib([150, 60, 150, 60, 250]); toast('ما شاء الله! حققتَ هدف اليوم 🎉'); }
+    else if (now % S.round === 0) vib([100, 50, 100]);
+    else vib(25);
+    save(); render();
+  }
+  function undo() {
+    var d = cur(), k = dkey();
+    if ((d.days[k] || 0) > 0) { d.days[k]--; if (d.days[k] === 0) delete d.days[k]; vib(15); save(); render(); }
+  }
+  function resetToday() {
+    var d = cur(), k = dkey();
+    if (!(d.days[k] > 0)) return;
+    if (confirm('تصفير عدّاد اليوم لهذا الذكر؟ (لن يتأثر باقي السجل)')) { delete d.days[k]; save(); render(); }
+  }
+  function nextRound() { S.round = ROUNDS[(ROUNDS.indexOf(S.round) + 1) % ROUNDS.length]; save(); render(); }
+
+  /* ---------- إضافة / تعديل ---------- */
+  var editing = false;
+  function openEdit(isEdit) {
+    editing = isEdit;
+    var d = isEdit ? cur() : null;
+    $('editTitle').textContent = isEdit ? 'تعديل الذكر' : 'ذكر جديد';
+    $('fText').value = d ? d.text : '';
+    $('fGoal').value = d ? d.goal : 1200;
+    $('fSpan').value = d ? d.span : 30;
+    $('delBtn').style.display = (isEdit && S.adhkar.length > 1) ? '' : 'none';
+    $('editOv').classList.add('open');
+    setTimeout(function () { $('fText').focus(); }, 100);
+  }
+  function closeEdit() { $('editOv').classList.remove('open'); }
+  function saveEdit() {
+    var text = $('fText').value.trim();
+    var goal = Math.max(1, parseInt($('fGoal').value, 10) || 0);
+    var span = Math.max(1, parseInt($('fSpan').value, 10) || 0);
+    if (!text) { toast('اكتب الذكر أولاً'); return; }
+    if (editing) { var d = cur(); d.text = text; d.goal = goal; d.span = span; }
+    else { S.adhkar.push(newDhikr(text, goal, span)); S.active = S.adhkar.length - 1; }
+    save(); closeEdit(); render();
+  }
+  function delDhikr() {
+    if (S.adhkar.length < 2) return;
+    if (confirm('حذف هذا الذكر وكل سجله نهائياً؟')) {
+      S.adhkar.splice(S.active, 1); S.active = Math.max(0, S.active - 1);
+      save(); closeEdit(); render();
+    }
+  }
+
+  /* ---------- السجل ---------- */
+  function openHist() {
+    var d = cur(), list = $('histList'), t = dkey();
+    list.textContent = '';
+    $('histTitle').textContent = 'السجل — ' + shortText(d.text);
+    var n = Math.min(d.span, daysBetween(d.start, t) + 1);
+    var any = false;
+    for (var i = n - 1; i >= 0; i--) {
+      var k = addDays(d.start, i), c = d.days[k] || 0;
+      var row = document.createElement('div'); row.className = 'hist-row' + (k === t ? ' today' : '');
+      var a = document.createElement('span');
+      a.textContent = parse(k).toLocaleDateString('ar-u-nu-latn', { weekday: 'short', day: 'numeric', month: 'short' });
+      var bar = document.createElement('div'); bar.className = 'bar' + (c >= d.goal ? ' done' : '');
+      var fill = document.createElement('i'); fill.style.width = Math.min(100, c * 100 / d.goal) + '%'; bar.appendChild(fill);
+      var v = document.createElement('span'); v.textContent = fmt(c);
+      row.appendChild(a); row.appendChild(bar); row.appendChild(v); list.appendChild(row); any = true;
+    }
+    if (!any) list.textContent = 'لا توجد أيام بعد.';
+    $('histOv').classList.add('open');
+  }
+
+  /* ---------- ربط الأحداث ---------- */
+  $('counter').addEventListener('click', tap);
+  $('undoBtn').addEventListener('click', undo);
+  $('resetBtn').addEventListener('click', resetToday);
+  $('roundBtn').addEventListener('click', nextRound);
+  $('editBtn').addEventListener('click', function () { openEdit(true); });
+  $('saveBtn').addEventListener('click', saveEdit);
+  $('cancelBtn').addEventListener('click', closeEdit);
+  $('delBtn').addEventListener('click', delDhikr);
+  $('histBtn').addEventListener('click', openHist);
+  $('histClose').addEventListener('click', function () { $('histOv').classList.remove('open'); });
+  ['editOv', 'histOv'].forEach(function (id) {
+    $(id).addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
+  });
+  // تحديث الشاشة عند الرجوع للتطبيق (مثلاً بعد منتصف الليل)
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
+
+  render();
+
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+})();
+</script>
+</body>
+</html>
